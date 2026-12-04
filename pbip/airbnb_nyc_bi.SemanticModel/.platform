@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "airbnb_nyc_bi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "48ca8fbf-6a74-4183-84aa-52aa2f12c3ac"
+  }
+}

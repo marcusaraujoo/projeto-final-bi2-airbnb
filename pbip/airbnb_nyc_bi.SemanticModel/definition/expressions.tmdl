@@ -1,0 +1,49 @@
+expression Staging_Airbnb =
+		let
+		    Fonte = Csv.Document(File.Contents("C:\Users\Marcus\Downloads\Airbnb_Open_Data.csv"),[Delimiter=",", Columns=26, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+		    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+		    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id", Int64.Type}, {"NAME", type text}, {"host id", Int64.Type}, {"host_identity_verified", type text}, {"host name", type text}, {"neighbourhood group", type text}, {"neighbourhood", type text}, {"lat", Int64.Type}, {"long", Int64.Type}, {"country", type text}, {"country code", type text}, {"instant_bookable", type logical}, {"cancellation_policy", type text}, {"room type", type text}, {"Construction year", Int64.Type}, {"price", type text}, {"service fee", type text}, {"minimum nights", Int64.Type}, {"number of reviews", Int64.Type}, {"last review", type text}, {"reviews per month", Int64.Type}, {"review rate number", Int64.Type}, {"calculated host listings count", Int64.Type}, {"availability 365", Int64.Type}, {"house_rules", type text}, {"license", type text}}),
+		    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"country", "country code", "reviews per month", "house_rules", "license"}),
+		    #"Duplicatas Removidas" = Table.Distinct(#"Colunas Removidas", {"id"}),
+		    #"Colunas Renomeadas" = Table.RenameColumns(#"Duplicatas Removidas",{{"NAME", "listing_name"}, {"host id", "host_id"}, {"host name", "host_name"}, {"neighbourhood group", "neighbourhood_group"}, {"room type", "room_type"}, {"Construction year", "construction_year"}, {"service fee", "service_fee"}, {"minimum nights", "minimum_nights"}, {"number of reviews", "number_of_reviews"}, {"last review", "last_review"}, {"review rate number", "review_rate_number"}, {"calculated host listings count", "calculated_host_listings_count"}, {"availability 365", "availability_365"}}),
+		    #"Colocar Cada Palavra Em Maiúscula" = Table.TransformColumns(#"Colunas Renomeadas",{{"neighbourhood_group", Text.Proper, type text}}),
+		    #"Valor Substituído" = Table.ReplaceValue(#"Colocar Cada Palavra Em Maiúscula","Brookln","Brooklyn",Replacer.ReplaceText,{"neighbourhood_group"}),
+		    #"Valor Substituído1" = Table.ReplaceValue(#"Valor Substituído","manhatan","Manhattan",Replacer.ReplaceText,{"neighbourhood_group"}),
+		    #"Valor Substituído2" = Table.ReplaceValue(#"Valor Substituído1","Brookln","Brooklyn",Replacer.ReplaceText,{"neighbourhood_group"}),
+		    #"Valor Substituído3" = Table.ReplaceValue(#"Valor Substituído2","","Não Informado",Replacer.ReplaceValue,{"neighbourhood_group"}),
+		    #"Valor Substituído4" = Table.ReplaceValue(#"Valor Substituído3","$","",Replacer.ReplaceText,{"neighbourhood_group", "price", "service_fee"}),
+		    #"Valor Substituído5" = Table.ReplaceValue(#"Valor Substituído4",",","",Replacer.ReplaceText,{"price", "service_fee"}),
+		    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Valor Substituído5",{{"price", Currency.Type}, {"service_fee", Currency.Type}}),
+		    #"Valor Substituído6" = Table.ReplaceValue(#"Tipo Alterado1",null,0,Replacer.ReplaceValue,{"price"}),
+		    #"Valor Substituído7" = Table.ReplaceValue(#"Valor Substituído6",null,0,Replacer.ReplaceValue,{"service_fee"}),
+		    #"Erros Substituídos" = Table.ReplaceErrorValues(#"Valor Substituído7", {{"price", 0}}),
+		    #"Erros Substituídos1" = Table.ReplaceErrorValues(#"Erros Substituídos", {{"service_fee", 0}}),
+		    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Erros Substituídos1",{{"price", Currency.Type}, {"service_fee", Currency.Type}}),
+		    #"Erros Substituídos2" = Table.ReplaceErrorValues(#"Tipo Alterado2", {{"price", 0}, {"service_fee", 0}}),
+		    #"Tipo Alterado com Localidade" = Table.TransformColumnTypes(#"Erros Substituídos2", {{"last_review", type date}}, "en-US"),
+		    #"Erros Removidos" = Table.RemoveRowsWithErrors(#"Tipo Alterado com Localidade", {"id"}),
+		    #"Erros Removidos1" = Table.RemoveRowsWithErrors(#"Erros Removidos", {"id", "listing_name", "host_id", "host_identity_verified", "host_name", "neighbourhood_group", "neighbourhood", "lat", "long", "instant_bookable", "cancellation_policy", "room_type", "construction_year", "price", "service_fee", "minimum_nights", "number_of_reviews", "last_review", "review_rate_number", "calculated_host_listings_count", "availability_365"}),
+		    #"Tipo Alterado3" = Table.TransformColumnTypes(#"Erros Removidos1",{{"instant_bookable", type text}}),
+		    #"Valor Substituído8" = Table.ReplaceValue(#"Tipo Alterado3",null,"Não Informado",Replacer.ReplaceValue,{"instant_bookable", "cancellation_policy", "room_type"}),
+		    #"Valor Substituído9" = Table.ReplaceValue(#"Valor Substituído8","","Não Informado",Replacer.ReplaceValue,{"instant_bookable", "cancellation_policy", "room_type"}),
+		    #"Valor Substituído10" = Table.ReplaceValue(#"Valor Substituído9",null,0,Replacer.ReplaceValue,{"construction_year"}),
+		    #"Valor Substituído11" = Table.ReplaceValue(#"Valor Substituído10",null,"Não Informado",Replacer.ReplaceValue,{"host_name"}),
+		    #"Valor Substituído12" = Table.ReplaceValue(#"Valor Substituído11",null,"Não Informado",Replacer.ReplaceValue,{"host_identity_verified"}),
+		    #"Valor Substituído13" = Table.ReplaceValue(#"Valor Substituído12","","Não Informado",Replacer.ReplaceValue,{"host_identity_verified"}),
+		    #"Valor Substituído14" = Table.ReplaceValue(#"Valor Substituído13","","Não Informado",Replacer.ReplaceValue,{"host_name"}),
+		    #"Personalização Adicionada" = Table.AddColumn(#"Valor Substituído14", "lat_corrigida", each Number.FromText(Text.Insert(Text.From([lat]), 2, "."), "en-US")),
+		    #"Personalização Adicionada1" = Table.AddColumn(#"Personalização Adicionada", "long_corrigida", each Number.FromText(Text.Insert(Text.From([long]), 3, "."), "en-US")),
+		    #"Tipo Alterado4" = Table.TransformColumnTypes(#"Personalização Adicionada1",{{"lat_corrigida", type number}, {"long_corrigida", type number}}),
+		    #"Colunas Removidas1" = Table.RemoveColumns(#"Tipo Alterado4",{"lat", "long"}),
+		    #"Colunas Renomeadas1" = Table.RenameColumns(#"Colunas Removidas1",{{"lat_corrigida", "lat"}, {"long_corrigida", "long"}}),
+		    #"Valor Substituído15" = Table.ReplaceValue(#"Colunas Renomeadas1","Manhatan","Manhattan",Replacer.ReplaceText,{"neighbourhood_group"}),
+		    #"Valor Substituído16" = Table.ReplaceValue(#"Valor Substituído15","Brookln","Brooklyn",Replacer.ReplaceText,{"neighbourhood_group"}),
+		    #"Valor Substituído17" = Table.ReplaceValue(#"Valor Substituído16","Manhatan","Manhattan",Replacer.ReplaceText,{"neighbourhood_group"})
+		in
+		    #"Valor Substituído17"
+	lineageTag: ee7557d8-12bd-4558-a849-b5135822d71d
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,44 @@
+table dAnfitrioes
+	lineageTag: 8a3b655e-6cb9-420c-bfa7-d30c906a0fc8
+
+	column host_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 87bd95d8-d46a-4a99-83ed-cd9401ae4494
+		summarizeBy: none
+		sourceColumn: host_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_name
+		dataType: string
+		lineageTag: 800431bd-e809-4b12-84a5-03c0a7fc43d4
+		summarizeBy: none
+		sourceColumn: host_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_identity_verified
+		dataType: string
+		lineageTag: 71559c36-b0ee-4125-8048-dd99ab811d55
+		summarizeBy: none
+		sourceColumn: host_identity_verified
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dAnfitrioes = m
+		mode: import
+		source =
+				let
+				    Fonte = Staging_Airbnb,
+				    #"Outras Colunas Removidas" = Table.SelectColumns(Fonte,{"host_id", "host_name", "host_identity_verified"}),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Outras Colunas Removidas","","Anfitrião Desconhecido",Replacer.ReplaceValue,{"host_name"}),
+				    #"Valor Substituído1" = Table.ReplaceValue(#"Valor Substituído","","Não Informado",Replacer.ReplaceValue,{"host_identity_verified"}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Valor Substituído1", {"host_id"})
+				in
+				    #"Duplicatas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

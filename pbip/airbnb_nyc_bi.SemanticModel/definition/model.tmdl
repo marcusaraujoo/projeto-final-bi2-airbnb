@@ -11,5 +11,14 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_ProTooling = ["DevMode"]
 
+annotation PBI_QueryOrder = ["Staging_Airbnb","dLocalizacao","dAnfitrioes","dPerfilImovel","fAnuncios","_Medidas"]
+
+ref table dLocalizacao
+ref table dAnfitrioes
+ref table dPerfilImovel
+ref table fAnuncios
+ref table dCalendario
+ref table _Medidas
+
 ref cultureInfo pt-BR
 

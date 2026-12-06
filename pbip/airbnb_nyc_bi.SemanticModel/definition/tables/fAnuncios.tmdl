@@ -1,0 +1,162 @@
+table fAnuncios
+	lineageTag: 3769b6d4-9bac-4a4c-ba20-3e62abb1fcf8
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4440d767-20b7-4d93-9bef-a343fddae8c2
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_name
+		dataType: string
+		lineageTag: 30bc492f-1017-45f7-aba9-7a3c4481fac7
+		summarizeBy: none
+		sourceColumn: listing_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column host_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2815745f-efb1-4099-9073-5e9d9c3fd5d1
+		summarizeBy: none
+		sourceColumn: host_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 7182ee07-0254-4a6e-9a29-a3c92af5cb9e
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column service_fee
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: abcef38b-f8bc-4544-bd3f-4bfe87ba9c95
+		summarizeBy: sum
+		sourceColumn: service_fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column minimum_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: f6183731-aeae-4633-bd25-cbf8290a32e8
+		summarizeBy: sum
+		sourceColumn: minimum_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_reviews
+		dataType: int64
+		formatString: 0
+		lineageTag: 51cda4b6-e2a8-45de-9560-677575ce9311
+		summarizeBy: sum
+		sourceColumn: number_of_reviews
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_review
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 92f5196b-b07e-45b0-8424-030082bd3765
+		summarizeBy: none
+		sourceColumn: last_review
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_rate_number
+		dataType: int64
+		formatString: 0
+		lineageTag: ad58329c-11fc-4652-8c56-1b7857726c04
+		summarizeBy: sum
+		sourceColumn: review_rate_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column calculated_host_listings_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 916c5a3c-b03c-49cb-81a2-2de012599ae1
+		summarizeBy: sum
+		sourceColumn: calculated_host_listings_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column availability_365
+		dataType: int64
+		formatString: 0
+		lineageTag: 13adfc47-3195-43b0-a73c-60e8a6ed0540
+		summarizeBy: sum
+		sourceColumn: availability_365
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 462006f4-c7c1-42bc-835e-2c73c71675ec
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_profile_id
+		dataType: int64
+		formatString: 0
+		lineageTag: bf68ee64-561f-4fdd-8e4c-a2fca4203724
+		summarizeBy: none
+		sourceColumn: property_profile_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lat
+		dataType: double
+		lineageTag: 03b1a967-e0aa-46e3-924e-52855d963dc0
+		summarizeBy: sum
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column long
+		dataType: double
+		lineageTag: 9e944c0e-3645-4661-9893-c7a8e3d8f5ef
+		summarizeBy: sum
+		sourceColumn: long
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fAnuncios = m
+		mode: import
+		source =
+				let
+				    Fonte = Staging_Airbnb,
+				    #"Consultas Mescladas" = Table.NestedJoin(Fonte, {"neighbourhood_group", "neighbourhood"}, dLocalizacao, {"neighbourhood_group", "neighbourhood"}, "dLocalizacao", JoinKind.LeftOuter),
+				    #"dLocalizacao Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas", "dLocalizacao", {"location_id"}, {"location_id"}),
+				    #"Consultas Mescladas1" = Table.NestedJoin(#"dLocalizacao Expandido", {"room_type", "cancellation_policy", "instant_bookable", "construction_year"}, dPerfilImovel, {"room_type", "cancellation_policy", "instant_bookable", "construction_year"}, "dPerfilImovel", JoinKind.LeftOuter),
+				    #"dPerfilImovel Expandido" = Table.ExpandTableColumn(#"Consultas Mescladas1", "dPerfilImovel", {"property_profile_id"}, {"property_profile_id"}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"dPerfilImovel Expandido",{"host_identity_verified", "host_name", "neighbourhood", "neighbourhood_group", "instant_bookable", "cancellation_policy", "room_type", "construction_year"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

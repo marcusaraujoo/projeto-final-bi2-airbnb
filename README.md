@@ -1,34 +1,48 @@
-# Análise de Dados — Airbnb NYC (Power BI)
+# Airbnb NYC — Análise de Mercado, Operação e Precificação
 
-Relatório de Business Intelligence desenvolvido para análise de oferta, precificação, ocupação estimada e avaliações de imóveis do Airbnb em Nova York.
+Dashboard interativo desenvolvido no Power BI (formato `.pbip`) para análise exploratória e executiva da base de anúncios do Airbnb na cidade de Nova York (102 mil registros). O projeto cobre desde o tratamento e padronização de dados no Power Query até a modelagem dimensional em Star Schema, criação de indicadores em DAX e visualização analítica.
 
-## Modelagem de Dados
+## Principais Insights
 
-Os dados passaram por tratamento no Power Query (remoção de duplicadas em chaves primárias, padronização de campos em branco e tipagem) e foram organizados em um modelo Star Schema composto por uma tabela fato e quatro dimensões:
+* **Concentração de Oferta e Receita:** Manhattan (43.558 anúncios) e Brooklyn (41.631 anúncios) concentram mais de 83% do inventário total e geram a maior parcela da receita potencial estimada de Nova York ($7,27 bi e $7,37 bi, respectivamente).
+* **Taxa de Ocupação vs. Precificação:** Brooklyn apresenta a maior taxa de ocupação estimada entre os principais distritos (64,6%), superando Manhattan (61,2%) mesmo mantendo um preço médio competitivo ($625,10 contra $621,07).
+* **Panorama Geral:** O mercado analisado opera com ticket médio de $623,84, taxa de ocupação média estimada de 61,5% e nota média de avaliação de 3,28.
 
-- **`fAnuncios` (Fato):** Contém as métricas de preço, taxa de serviço, disponibilidade anual (`availability_365`), quantidade de avaliações e notas, além das chaves estrangeiras.
-- **`dLocalizacao` (Dimensão):** Agrupa os distritos (`neighbourhood_group`) e bairros (`neighbourhood`).
-- **`dPerfilImovel` (Dimensão):** Reúne características do imóvel, como tipo de quarto (`room_type`), reserva instantânea, política de cancelamento e ano de construção.
-- **`dAnfitrioes` (Dimensão):** Cadastro único dos anfitriões (`host_id`), nome e status de verificação de identidade.
-- **`dCalendario` (Dimensão):** Tabela calendário relacionada à data da última avaliação (`last_review`) para análises temporais.
+## Arquitetura de Dados (Modelagem Star Schema)
 
-![Modelagem Star Schema no Power BI](img/star-schema.png)
+Os dados brutos (`Staging_Airbnb`) foram normalizados no Power Query para eliminar redundâncias e garantir performance nas consultas DAX:
 
-## Medidas DAX (`_Medidas`)
+* **`fAnuncios` (Tabela Fato):** Métricas transacionais e quantitativas por anúncio (`price`, `service_fee`, `minimum_nights`, `number_of_reviews`, `review_rate_number`, `availability_365`, `lat`, `long`) conectadas às chaves estrangeiras das dimensões.
+* **`dLocalizacao` (Dimensão):** Hierarquia geográfica padronizada por distrito (`neighbourhood_group`) e bairro (`neighbourhood`).
+* **`dAnfitrioes` (Dimensão):** Perfil dos anfitriões (`host_id`, `host_name`, `host_identity_verified`).
+* **`dPerfilImovel` (Dimensão):** Características operacionais da hospedagem (`room_type`, `cancellation_policy`, `instant_bookable`).
+* **`dCalendario` (Dimensão):** Tabela calendário vinculada à data da última avaliação (`last_review`) para análises temporais.
+* **`_Medidas` (Tabela de Medidas):** Repositório dedicado para organização das fórmulas DAX.
 
-As métricas do relatório estão centralizadas na tabela `_Medidas`:
+## Tratamento e Qualidade de Dados (ETL — Power Query)
 
-| Medida | Descrição |
-| :--- | :--- |
-| `Total Anuncios` | Contagem de registros da tabela `fAnuncios` (`COUNTROWS`). |
-| `Preco Medio` | Média do valor da diária (`AVERAGE`). |
-| `Taxa Servico Media` | Média da taxa de serviço por anúncio. |
-| `Receita Potencial Estimada` | Soma iterativa (`SUMX`) de `(price + service_fee)` multiplicada pelos dias ocupados estimados no ano (`365 - availability_365`). |
-| `Taxa Ocupacao Estimada` | Proporção média de dias ocupados no ano sobre a disponibilidade total de 365 dias. |
-| `Nota Media Avaliacao` | Média das notas de avaliação (`review_rate_number`). |
-| `Total Avaliacoes` | Soma total das avaliações registradas (`number_of_reviews`). |
+* **Padronização Categórica:** Correção de inconsistências ortográficas na base original (como a unificação de `"Manhatan"` em `"Manhattan"`) e tratamento de valores nulos em campos de texto (`"Não Informado"`).
+* **Reconstrução de Coordenadas Geográficas:** Restauração da precisão decimal das colunas `lat` e `long` utilizando manipulação de texto e conversão explícita com localidade `en-US` (`Number.FromText`), garantindo a plotagem exata nos cinco distritos de Nova York.
+* **Tipagem e Integridade:** Conversão de campos monetários, datas e indicadores booleanos antes da carga no modelo analítico.
 
-## Estrutura do Projeto
+## Principais Medidas DAX
 
-- `img/star-schema.png`: Diagrama de relacionamentos do modelo no Power BI.
-- `README.md`: Documentação da arquitetura e das métricas do projeto.
+```dax
+Total Anuncios = COUNTROWS(fAnuncios)
+
+Preco Medio = AVERAGE(fAnuncios[price])
+
+Taxa Ocupacao Estimada = 
+DIVIDE(
+    AVERAGE(fAnuncios[availability_365]),
+    365,
+    0
+)
+
+Receita Potencial Estimada = 
+SUMX(
+    fAnuncios,
+    fAnuncios[price] * fAnuncios[availability_365]
+)
+
+Nota Media Avaliacao = AVERAGE(fAnuncios[review_rate_number])

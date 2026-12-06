@@ -1,0 +1,98 @@
+table _Medidas
+	lineageTag: da847839-b317-4a99-8312-98d171b645cf
+
+	measure 'Total Anuncios' = COUNTROWS(fAnuncios)
+		formatString: #,0
+		lineageTag: 81a1fa9b-ef50-4331-85f1-fcaf1abf903b
+
+	measure 'Preco Medio' = AVERAGE(fAnuncios[price])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 8d44a39b-55aa-4fce-956a-da4cf90ca2ca
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Taxa Servico Media' = AVERAGE(fAnuncios[service_fee])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: d6d861f4-fa0b-480e-b9ca-5f64379e3f12
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Receita Potencial Estimada' =
+			
+			SUMX(
+			    fAnuncios,
+			    (fAnuncios[price] + COALESCE(fAnuncios[service_fee], 0)) * (365 - COALESCE(fAnuncios[availability_365], 0))
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 25e1adc7-748b-4ed0-a127-a3a97b45b91b
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Taxa Ocupacao Estimada' =
+			
+			DIVIDE(
+			    SUMX(fAnuncios, 365 - COALESCE(fAnuncios[availability_365], 0)),
+			    COUNTROWS(fAnuncios) * 365,
+			    0
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4f5f9bd7-7b9b-46da-8d20-1a3cfe0fb000
+
+	measure 'Nota Media Avaliacao' = AVERAGE(fAnuncios[review_rate_number])
+		formatString: 0.00
+		lineageTag: 478f5199-fd97-4b58-9990-3158c02722cb
+
+	measure 'Total Avaliacoes' = SUM(fAnuncios[number_of_reviews])
+		formatString: #,0
+		lineageTag: 9a1d338e-8722-452a-b172-189439176dd1
+
+	measure 'Total Anfitrioes' = DISTINCTCOUNT(fAnuncios[host_id])
+		formatString: 0
+		lineageTag: b057ba1b-a62c-4a9b-aa8f-6207c8a19f0f
+
+	measure 'Taxa Verificados' =
+			
+			DIVIDE(
+			    CALCULATE([Total Anuncios], dAnfitrioes[host_identity_verified] = "verified"),
+			    [Total Anuncios],
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 7848221a-0f7e-4231-a578-84d7b7c9a030
+
+	measure 'Taxa Reserva Instantanea' =
+			
+			DIVIDE(
+			    CALCULATE([Total Anuncios], dPerfilImovel[instant_bookable] = "true"),
+			    [Total Anuncios],
+			    0
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: db778c37-fc05-4f1c-981d-a95b16092c58
+
+	measure 'Minimo Noites Medio' = AVERAGE(fAnuncios[minimum_nights])
+		formatString: 0.0
+		lineageTag: 4dd56219-4395-44b2-bc66-ce667b7bad8e
+
+	column 'Coluna 1'
+		dataType: string
+		isHidden
+		lineageTag: 582b4671-1012-4af7-ba9b-5413e60c6e8f
+		summarizeBy: none
+		sourceColumn: Coluna 1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

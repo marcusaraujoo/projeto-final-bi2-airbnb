@@ -1,0 +1,45 @@
+table dLocalizacao
+	lineageTag: 6788c883-cf74-4ad5-b0ce-c1905de3d83f
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1da1d3fd-af58-488b-98ec-c23c60f6598a
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood_group
+		dataType: string
+		lineageTag: 51ab74da-e11f-4398-91af-1987f8e22dc2
+		summarizeBy: none
+		sourceColumn: neighbourhood_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighbourhood
+		dataType: string
+		lineageTag: 5d72ee3d-25fb-428a-9644-f886c07979d9
+		summarizeBy: none
+		sourceColumn: neighbourhood
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dLocalizacao = m
+		mode: import
+		source =
+				let
+				    Fonte = Staging_Airbnb,
+				    #"Outras Colunas Removidas" = Table.SelectColumns(Fonte,{"neighbourhood_group", "neighbourhood"}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Outras Colunas Removidas"),
+				    #"Índice Adicionado" = Table.AddIndexColumn(#"Duplicatas Removidas", "Índice", 1, 1, Int64.Type),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Índice Adicionado",{{"Índice", "location_id"}}),
+				    #"Colunas Reordenadas" = Table.ReorderColumns(#"Colunas Renomeadas",{"location_id", "neighbourhood_group", "neighbourhood"})
+				in
+				    #"Colunas Reordenadas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

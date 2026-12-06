@@ -1,0 +1,96 @@
+table dCalendario
+	lineageTag: b54502f1-6ca7-4d84-8814-c2cea9e9ae89
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 77941fd4-bac2-48ba-a570-ad78f9d74d67
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Ano
+		formatString: 0
+		lineageTag: d5e67e4a-abdd-4674-9184-93d26ebed93e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_Num
+		formatString: 0
+		lineageTag: 3b008c0f-a7a5-4b1d-8128-6d9adcd5351d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes_Num]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_Nome
+		lineageTag: cd619ffa-0c7f-4227-ba0b-67d824c79b1a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes_Nome]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	column Mes_Ano
+		lineageTag: 83b9cbee-232d-4baa-b991-2eba85b29bfe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes_Ano]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		lineageTag: 387c37d6-3b40-48dc-90e0-8865fbde34e9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dia_Semana
+		lineageTag: eb7ac72a-dda8-436f-bca9-2c66e2d481d5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dia_Semana]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Alta_Temporada
+		lineageTag: f1ddb697-333b-407a-bc15-ff71a0b95874
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Alta_Temporada]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				
+				VAR DataMin = MIN(fAnuncios[last_review])
+				VAR DataMax = MAX(fAnuncios[last_review])
+				RETURN
+				ADDCOLUMNS(
+				    CALENDAR(DataMin, DataMax),
+				    "Ano", YEAR([Date]),
+				    "Mes_Num", MONTH([Date]),
+				    "Mes_Nome", FORMAT([Date], "mmmm"),
+				    "Mes_Ano", FORMAT([Date], "mmm/yyyy"),
+				    "Trimestre", "T" & QUARTER([Date]),
+				    "Dia_Semana", FORMAT([Date], "dddd"),
+				    "Alta_Temporada", IF(MONTH([Date]) IN {6, 7, 8, 12}, "Sim", "Não")
+				)
+
+	annotation PBI_Id = 86f6ada9f6de4a48914412de11d840d7
+

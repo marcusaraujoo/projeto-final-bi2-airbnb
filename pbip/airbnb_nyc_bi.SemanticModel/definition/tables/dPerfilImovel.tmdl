@@ -1,0 +1,64 @@
+table dPerfilImovel
+	lineageTag: 703f7162-1557-4759-956c-25b236ae82de
+
+	column property_profile_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9157261d-e1e9-43d0-b5d8-635d9cd53958
+		summarizeBy: none
+		sourceColumn: property_profile_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type
+		dataType: string
+		lineageTag: 78ebaf59-973b-43cb-ac7e-28789de9952f
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancellation_policy
+		dataType: string
+		lineageTag: 35febb9a-801b-4d8b-809b-7b858566f694
+		summarizeBy: none
+		sourceColumn: cancellation_policy
+
+		annotation SummarizationSetBy = Automatic
+
+	column instant_bookable
+		dataType: string
+		lineageTag: 33596ffd-445d-4ebc-b8a2-6bd4c31e0163
+		summarizeBy: none
+		sourceColumn: instant_bookable
+
+		annotation SummarizationSetBy = Automatic
+
+	column construction_year
+		dataType: double
+		lineageTag: be18a107-74f9-49a7-804d-b18f060667c0
+		summarizeBy: none
+		sourceColumn: construction_year
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dPerfilImovel = m
+		mode: import
+		source =
+				let
+				    Fonte = Staging_Airbnb,
+				    #"Outras Colunas Removidas" = Table.SelectColumns(Fonte,{"id", "room_type", "cancellation_policy", "instant_bookable", "construction_year"}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Outras Colunas Removidas",{"id"}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Colunas Removidas"),
+				    #"Índice Adicionado" = Table.AddIndexColumn(#"Duplicatas Removidas", "Índice", 1, 1, Int64.Type),
+				    #"Colunas Reordenadas" = Table.ReorderColumns(#"Índice Adicionado",{"Índice", "room_type", "cancellation_policy", "instant_bookable", "construction_year"}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Colunas Reordenadas",{{"Índice", "property_profile_id"}})
+				in
+				    #"Colunas Renomeadas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

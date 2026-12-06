@@ -1,0 +1,16 @@
+relationship AutoDetected_2037b4eb-71bd-496d-885c-c9d60d02c8f6
+	fromColumn: fAnuncios.location_id
+	toColumn: dLocalizacao.location_id
+
+relationship AutoDetected_87290e0a-9dea-44fc-898c-42f9727205d0
+	fromColumn: fAnuncios.property_profile_id
+	toColumn: dPerfilImovel.property_profile_id
+
+relationship 053047af-93e9-f035-3d29-14d1f0c1955b
+	fromColumn: fAnuncios.host_id
+	toColumn: dAnfitrioes.host_id
+
+relationship d57c00cb-c11b-caeb-69ea-c8add0ae7853
+	fromColumn: fAnuncios.last_review
+	toColumn: dCalendario.Date
+

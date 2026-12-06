@@ -7,9 +7,88 @@
         "x": 0,
         "y": 0
       },
-      "nodes": [],
+      "nodes": [
+        {
+          "location": {
+            "x": 115.41367401469367,
+            "y": 554.757366375
+          },
+          "nodeIndex": "dAnfitrioes",
+          "nodeLineageTag": "8a3b655e-6cb9-420c-bfa7-d30c906a0fc8",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 97.435855,
+            "y": 5.9790183750000665
+          },
+          "nodeIndex": "dLocalizacao",
+          "nodeLineageTag": "6788c883-cf74-4ad5-b0ce-c1905de3d83f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 875.54742600000009,
+            "y": 48.496482375000056
+          },
+          "nodeIndex": "dPerfilImovel",
+          "nodeLineageTag": "703f7162-1557-4759-956c-25b236ae82de",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 447.58146519318541,
+            "y": 197.30760637500006
+          },
+          "nodeIndex": "fAnuncios",
+          "nodeLineageTag": "3769b6d4-9bac-4a4c-ba20-3e62abb1fcf8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 794.07549177266264,
+            "y": 541.38673237500007
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "b54502f1-6ca7-4d84-8814-c2cea9e9ae89",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1062.1115710000001,
+            "y": 317.69686312500005
+          },
+          "nodeIndex": "_Medidas",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 104
+        }
+      ],
       "name": "Todas as tabelas",
-      "zoomValue": 100,
+      "zoomValue": 63.287087723234059,
       "pinKeyFieldsToTop": false,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,

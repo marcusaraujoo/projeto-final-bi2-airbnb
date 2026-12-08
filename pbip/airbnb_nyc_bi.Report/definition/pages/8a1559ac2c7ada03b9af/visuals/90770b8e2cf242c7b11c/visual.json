@@ -142,8 +142,9 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#007EF2'"
+                    "ThemeDataColor": {
+                      "ColorId": 5,
+                      "Percent": -0.25
                     }
                   }
                 }
@@ -251,6 +252,90 @@
                     "Right": {
                       "Literal": {
                         "Value": "'Manhattan'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 6,
+                      "Percent": -0.25
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dLocalizacao"
+                          }
+                        },
+                        "Property": "neighbourhood_group"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Queens'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 1,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dLocalizacao"
+                          }
+                        },
+                        "Property": "neighbourhood_group"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Staten Island'"
                       }
                     }
                   }
